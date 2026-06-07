@@ -1,0 +1,551 @@
+
+<style>
+.section{margin:0 0 2rem;}
+.section-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin:0 0 .75rem;padding-bottom:.4rem;border-bottom:.5px solid var(--color-border-tertiary);}
+.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.85rem 1rem;}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin:0 0 4px;}
+.metric-value{font-size:22px;font-weight:500;color:var(--color-text-primary);margin:0;}
+.metric-sub{font-size:11px;color:var(--color-text-tertiary);margin:2px 0 0;}
+.chart-wrap{position:relative;width:100%;}
+.tab-row{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;}
+.tab{font-size:12px;padding:5px 12px;border:.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;background:transparent;color:var(--color-text-secondary);}
+.tab.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info);}
+.insight{background:var(--color-background-secondary);border-left:3px solid #378ADD;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:.7rem 1rem;font-size:13px;color:var(--color-text-secondary);margin:.5rem 0;}
+.pair-table{width:100%;border-collapse:collapse;font-size:13px;}
+.pair-table th{text-align:left;font-weight:500;font-size:12px;color:var(--color-text-secondary);padding:6px 8px;border-bottom:.5px solid var(--color-border-tertiary);}
+.pair-table td{padding:7px 8px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-primary);}
+.pair-table tr:last-child td{border-bottom:none;}
+.bar-h{display:flex;align-items:center;gap:8px;margin:5px 0;}
+.bar-h-label{font-size:12px;color:var(--color-text-secondary);width:170px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-h-track{flex:1;height:16px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;}
+.bar-h-fill{height:100%;border-radius:3px;}
+.bar-h-val{font-size:12px;font-weight:500;color:var(--color-text-primary);min-width:32px;text-align:right;}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:12px;color:var(--color-text-secondary);}
+.legend-item{display:flex;align-items:center;gap:4px;}
+.legend-sq{width:10px;height:10px;border-radius:2px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.predictive-shell{border:.5px solid var(--color-border-secondary,#d8dee8);border-radius:8px;padding:1rem;background:linear-gradient(180deg,rgba(55,138,221,.08),rgba(29,158,117,.06));}
+.predictive-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0 1rem;}
+.predictive-btn{border:.5px solid var(--color-border-secondary,#cbd5e1);border-radius:6px;background:var(--color-background-primary,#fff);color:var(--color-text-primary,#152033);font-size:12px;padding:.5rem .75rem;cursor:pointer;}
+.predictive-btn.primary{background:#185FA5;color:#fff;border-color:#185FA5;}
+.predictive-btn:disabled{opacity:.55;cursor:not-allowed;}
+.status-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:500;background:#64748b22;color:#334155;}
+.status-pill.ok{background:#1D9E7522;color:#0F6E56;}
+.status-pill.warn{background:#BA751722;color:#854F0B;}
+.prediction-table-wrap{overflow:auto;border:.5px solid var(--color-border-tertiary,#e2e8f0);border-radius:8px;background:var(--color-background-primary,#fff);}
+.prediction-table{width:100%;border-collapse:collapse;font-size:12px;min-width:980px;}
+.prediction-table th{text-align:left;font-weight:500;color:var(--color-text-secondary,#64748b);padding:8px;border-bottom:.5px solid var(--color-border-tertiary,#e2e8f0);}
+.prediction-table td{padding:8px;border-bottom:.5px solid var(--color-border-tertiary,#e2e8f0);color:var(--color-text-primary,#152033);vertical-align:top;}
+.prediction-table tr:last-child td{border-bottom:none;}
+.risk-badge{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:500;white-space:nowrap;}
+.risk-badge.bajo{background:#1D9E7522;color:#0F6E56;}
+.risk-badge.medio{background:#BA751722;color:#854F0B;}
+.risk-badge.alto{background:#D85A3022;color:#993C1D;}
+.predictive-log{font-size:12px;color:var(--color-text-secondary,#64748b);margin:.5rem 0 0;min-height:18px;}
+.semaphore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1rem 0;}
+.signal-card{border:.5px solid var(--color-border-tertiary,#e2e8f0);border-radius:8px;background:var(--color-background-primary,#fff);padding:.85rem;}
+.signal-card.rojo{border-left:4px solid #D85A30;}
+.signal-card.amarillo{border-left:4px solid #BA7517;}
+.signal-card.verde{border-left:4px solid #1D9E75;}
+.signal-label{font-size:12px;color:var(--color-text-secondary,#64748b);margin:0 0 4px;}
+.signal-value{font-size:24px;font-weight:600;margin:0;color:var(--color-text-primary,#152033);}
+.signal-sub{font-size:11px;color:var(--color-text-tertiary,#64748b);margin:3px 0 0;}
+.warehouse-table{width:100%;border-collapse:collapse;font-size:12px;min-width:760px;}
+.warehouse-table th{text-align:left;font-weight:500;color:var(--color-text-secondary,#64748b);padding:7px;border-bottom:.5px solid var(--color-border-tertiary,#e2e8f0);}
+.warehouse-table td{padding:7px;border-bottom:.5px solid var(--color-border-tertiary,#e2e8f0);vertical-align:top;}
+.order-tool{display:grid;grid-template-columns:320px 1fr;gap:1rem;margin:1rem 0;}
+.order-input{width:100%;min-height:148px;border:.5px solid var(--color-border-secondary,#cbd5e1);border-radius:8px;padding:.75rem;font-size:12px;background:var(--color-background-primary,#fff);color:var(--color-text-primary,#152033);}
+.traffic-wrap{display:flex;gap:1.25rem;align-items:flex-start;flex-wrap:wrap;}
+.traffic-scene{width:126px;display:flex;flex-direction:column;align-items:center;gap:0;}
+.traffic-cap{width:70px;height:10px;background:#171b22;border-radius:10px 10px 2px 2px;box-shadow:0 4px 10px rgba(0,0,0,.25);}
+.traffic-light{width:112px;background:linear-gradient(145deg,#2b313b,#11151b);border-radius:22px;padding:13px 12px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 36px rgba(15,23,42,.32), inset 0 0 0 1px rgba(255,255,255,.08), inset 10px 0 18px rgba(255,255,255,.04);}
+.traffic-slot{position:relative;width:88px;height:88px;border-radius:50%;background:#0d1117;display:grid;place-items:center;box-shadow:inset 0 8px 14px rgba(0,0,0,.65);}
+.traffic-slot::before{content:"";position:absolute;top:-5px;left:7px;right:7px;height:18px;background:rgba(255,255,255,.08);border-radius:50%;filter:blur(1px);}
+.traffic-dot{width:66px;height:66px;border-radius:50%;background:#2f3642;box-shadow:inset 0 0 18px rgba(0,0,0,.7);opacity:.38;transition:all .25s ease;}
+.traffic-dot.active{opacity:1;transform:scale(1.04);}
+.traffic-dot.red.active{background:radial-gradient(circle at 35% 30%,#ffd2c2 0,#ff7b50 18%,#D85A30 52%,#7a1f12 100%);box-shadow:0 0 30px #D85A30, inset 0 0 12px rgba(255,255,255,.45);}
+.traffic-dot.yellow.active{background:radial-gradient(circle at 35% 30%,#fff1ba 0,#ffc74b 20%,#BA7517 58%,#684008 100%);box-shadow:0 0 30px #BA7517, inset 0 0 12px rgba(255,255,255,.45);}
+.traffic-dot.green.active{background:radial-gradient(circle at 35% 30%,#b8ffe7 0,#38d99d 20%,#1D9E75 58%,#0b5942 100%);box-shadow:0 0 30px #1D9E75, inset 0 0 12px rgba(255,255,255,.45);}
+.traffic-pole{width:14px;height:42px;background:linear-gradient(90deg,#1f2937,#64748b,#1f2937);}
+.traffic-base{width:72px;height:14px;background:#1f2937;border-radius:50%;box-shadow:0 8px 18px rgba(15,23,42,.28);}
+.order-summary{flex:1;min-width:220px;}
+.order-summary-title{font-size:18px;font-weight:700;margin:0 0 4px;color:var(--color-text-primary,#152033);}
+.order-summary-copy{font-size:12px;color:var(--color-text-secondary,#64748b);margin:0 0 10px;}
+.certainty-note{font-size:11px;color:var(--color-text-secondary,#64748b);background:rgba(24,95,165,.08);border:.5px solid rgba(24,95,165,.18);border-radius:8px;padding:.55rem .65rem;margin:.5rem 0 .75rem;}
+@media(max-width:760px){.metric-row,.grid2{grid-template-columns:1fr;}.predictive-actions{display:grid;grid-template-columns:1fr;}.predictive-btn{width:100%;}}
+@media(max-width:760px){.semaphore-grid,.order-tool{grid-template-columns:1fr;}}
+</style>
+
+<h2 class="sr-only">Dashboard de diagnóstico Order Rescue – sustituciones de SKU en operación logística</h2>
+
+<div style="padding:1rem 0;">
+
+<div class="metric-row">
+  <div class="metric">
+    <p class="metric-label">Pedidos totales analizados</p>
+    <p class="metric-value">68,683</p>
+    <p class="metric-sub">Órdenes en la base</p>
+  </div>
+  <div class="metric">
+    <p class="metric-label">Pedidos con sustitución</p>
+    <p class="metric-value" style="color:#378ADD;">3,125</p>
+    <p class="metric-sub">9.6% del total</p>
+  </div>
+  <div class="metric">
+    <p class="metric-label">Líneas sustituidas</p>
+    <p class="metric-value" style="color:#BA7517;">3,434</p>
+    <p class="metric-sub">de 1,016,686 líneas (0.34%)</p>
+  </div>
+  <div class="metric">
+    <p class="metric-label">SKUs afectados</p>
+    <p class="metric-value" style="color:#993C1D;">492</p>
+    <p class="metric-sub">SKUs únicos sin stock</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="section-title">1 · SKUs que más se quedan sin stock (más sustituidos)</p>
+  <div class="insight">Coca-Cola original concentra el 34% de todas las sustituciones. Los top-10 SKUs explican el 73% del problema total.</div>
+  <div id="sku-bars"></div>
+  <canvas id="skuChart" style="display:none;"></canvas>
+</div>
+
+<div class="section">
+  <p class="section-title">2 · Parejas de sustitución más frecuentes</p>
+  <div class="insight">Cuando se agota Coca-Cola, el operador la reemplaza principalmente por versiones sin azúcar o en formato retornable. La marca se preserva pero cambia el perfil nutricional o el envase.</div>
+  <table class="pair-table">
+    <thead>
+      <tr><th>Producto solicitado</th><th>Producto entregado</th><th>Veces</th><th>Riesgo</th></tr>
+    </thead>
+    <tbody id="pairBody"></tbody>
+  </table>
+</div>
+
+<div class="grid2">
+  <div class="section">
+    <p class="section-title">3 · ¿Cuándo ocurre?</p>
+    <div class="insight">Las sustituciones se distribuyen uniformemente en el ciclo operativo, sin pico claro por turno. El problema es estructural, no puntual.</div>
+    <div style="position:relative;width:100%;height:200px;">
+      <canvas id="timeChart" role="img" aria-label="Sustituciones por cuarto de hora del ciclo operativo. Distribución uniforme entre 00-15, 15-30, 30-45 y 45-60 minutos.">Distribución casi uniforme en cuatro cuartos: 00-15 min: 2,312; 15-30: 2,348; 30-45: 2,338; 45-60: 2,178.</canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <p class="section-title">4 · Impacto por segmento</p>
+    <div class="insight">Bebidas es el negocio más afectado en volumen absoluto. Helados y Multicategorías tienen la mayor tasa relativa de sustitución.</div>
+    <div style="position:relative;width:100%;height:200px;">
+      <canvas id="buChart" role="img" aria-label="Tasa de sustitución por unidad de negocio. Helados 15.9%, Multicategorías 12.4%, Lácteos 10.3%, Bebidas 9.8%.">Helados: 15.9%, Multicategorías: 12.4%, Lácteos: 10.3%, Bebidas: 9.8%.</canvas>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="section-title">CEDIS con mayor tasa de sustitución (% pedidos afectados)</p>
+  <div class="insight">El cedis 72 tiene una tasa de 33% — 1 de cada 3 pedidos sufre una sustitución. Los 5 CEDIS críticos concentran oportunidad de intervención inmediata.</div>
+  <div id="cedisBars"></div>
+</div>
+
+<div class="section" style="margin-bottom:0;">
+  <p class="section-title">Pedidos grandes = más riesgo de sustitución</p>
+  <div class="insight">Los pedidos con sustitución tienen en promedio 11 líneas vs. 8 líneas los pedidos sin problema. A mayor variedad pedida, mayor probabilidad de faltante.</div>
+  <div style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;">
+    <div class="metric" style="flex:1;min-width:160px;">
+      <p class="metric-label">Mediana líneas — pedidos SIN sustitución</p>
+      <p class="metric-value" style="color:#639922;">8</p>
+    </div>
+    <div style="font-size:28px;color:var(--color-text-tertiary);">→</div>
+    <div class="metric" style="flex:1;min-width:160px;">
+      <p class="metric-label">Mediana líneas — pedidos CON sustitución</p>
+      <p class="metric-value" style="color:#D85A30;">11</p>
+    </div>
+    <div class="metric" style="flex:1;min-width:160px;">
+      <p class="metric-label">Sustituciones promedio por pedido afectado</p>
+      <p class="metric-value" style="color:#185FA5;">1.10</p>
+      <p class="metric-sub">máximo: 4 por pedido</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="order-rescue-predictivo" style="margin-top:2rem;">
+  <p class="section-title">Order Rescue · Catálogo de sustituciones y semáforo de bodega</p>
+  <div class="predictive-shell">
+    <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap;">
+      <div>
+        <div class="insight" style="margin-top:0;">Este módulo recomienda sustitutos únicamente desde catalogo_sustituciones.html, sin inventar productos. El riesgo predictivo combina pedido entrante, inventario de bodega, demanda sintética y frecuencia histórica del catálogo para anticipar agotamientos.</div>
+        <span id="predictiveStatus" class="status-pill warn">Revisando datos...</span>
+      </div>
+      <div class="predictive-actions">
+        <button class="predictive-btn primary" id="trainModelBtn">Generar datasets</button>
+        <button class="predictive-btn" id="runPredictionsBtn">Generar semáforo</button>
+        <a class="predictive-btn" href="/download/substitution_predictions.csv" style="text-decoration:none;">Descargar CSV</a>
+      </div>
+    </div>
+    <div id="predictiveLog" class="predictive-log"></div>
+    <div class="section" style="margin-top:1rem;margin-bottom:1rem;">
+      <p class="section-title">Orden entrante · sustitución automática</p>
+      <div class="order-tool">
+        <div>
+          <p class="signal-label">Pedido entrante</p>
+          <textarea id="orderInput" class="order-input">Coca-Cola, 12
+Sprite Lima Limón 600 ml, 6
+Del Valle Mango, 4
+Monster Energy Mango Loco, 2</textarea>
+          <p class="signal-label" style="margin-top:.65rem;">Inventario bodega</p>
+          <textarea id="inventoryInput" class="order-input" style="min-height:112px;">Coca-Cola, 5
+Sprite Lima Limón, 20
+Del Valle Mango, 1
+Monster Energy Mango Loco, 8</textarea>
+          <button class="predictive-btn primary" id="evaluateOrderBtn" style="margin-top:.5rem;width:100%;">Evaluar orden</button>
+        </div>
+        <div class="traffic-wrap">
+          <div class="traffic-scene">
+            <div class="traffic-cap"></div>
+            <div class="traffic-light" aria-label="Semáforo de riesgo de la orden">
+              <div class="traffic-slot"><div class="traffic-dot red" id="lightRed"></div></div>
+              <div class="traffic-slot"><div class="traffic-dot yellow" id="lightYellow"></div></div>
+              <div class="traffic-slot"><div class="traffic-dot green active" id="lightGreen"></div></div>
+            </div>
+            <div class="traffic-pole"></div>
+            <div class="traffic-base"></div>
+          </div>
+          <div class="order-summary">
+            <p class="order-summary-title" id="orderTrafficTitle">Orden sin evaluar</p>
+            <p class="order-summary-copy" id="orderTrafficCopy">Pega productos de una orden, uno por línea. Puedes usar “Producto, cantidad”.</p>
+            <div class="certainty-note">Score predictivo: pedido entrante + inventario de bodega + demanda sintética + frecuencia histórica del catálogo + sustitutos disponibles. Si borras el inventario, se usa el inventario sintético generado para simular precisión operacional.</div>
+            <div class="prediction-table-wrap">
+              <table class="warehouse-table">
+                <thead><tr><th>Producto ordenado</th><th>Riesgo</th><th>Pedido</th><th>Stock</th><th>Faltante</th><th>Match catálogo</th><th>Sustituto 1</th><th>Sustituto 2</th><th>Sustituto 3</th></tr></thead>
+                <tbody id="orderResultBody"><tr><td colspan="9" style="color:var(--color-text-secondary,#64748b);">Aún no hay orden evaluada.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section" style="margin-top:1rem;margin-bottom:1rem;">
+      <p class="section-title">Semáforo para bodega · prioridad desde catálogo</p>
+      <div class="semaphore-grid" id="warehouseSemaphore">
+        <div class="signal-card rojo"><p class="signal-label">Rojo · Alto</p><p class="signal-value">--</p><p class="signal-sub">Cargando...</p></div>
+        <div class="signal-card amarillo"><p class="signal-label">Amarillo · Medio</p><p class="signal-value">--</p><p class="signal-sub">Cargando...</p></div>
+        <div class="signal-card verde"><p class="signal-label">Verde · Bajo</p><p class="signal-value">--</p><p class="signal-sub">Cargando...</p></div>
+      </div>
+      <div class="prediction-table-wrap">
+        <table class="warehouse-table">
+          <thead><tr><th>Producto</th><th>Fuente</th><th>Riesgo</th><th>Registros</th><th>Sustituciones</th><th>Score máx.</th><th>Sustituto principal</th></tr></thead>
+          <tbody id="warehouseBody"><tr><td colspan="7" style="color:var(--color-text-secondary,#64748b);">Aún no hay resumen de bodega.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="prediction-table-wrap" style="margin-top:1rem;">
+      <table class="prediction-table">
+        <thead>
+          <tr>
+            <th>Registro</th>
+            <th>Detalle</th>
+            <th>Producto</th>
+            <th>Fuente</th>
+            <th>Sustituciones</th>
+            <th>Score catálogo</th>
+            <th>Riesgo</th>
+            <th>Razón</th>
+            <th>Sustituto 1</th>
+            <th>Sustituto 2</th>
+            <th>Sustituto 3</th>
+            <th>Match</th>
+            <th>Producto catálogo</th>
+            <th>Confianza</th>
+          </tr>
+        </thead>
+        <tbody id="predictionBody">
+          <tr><td colspan="9" style="color:var(--color-text-secondary,#64748b);">Aún no hay predicciones cargadas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const skuData = [
+  {name:'Coca-Cola', n:1172, pct:34.1},
+  {name:'Coca-Cola Zero', n:154, pct:4.5},
+  {name:'Sprite Lima Limón', n:117, pct:3.4},
+  {name:'Valle Frut Citrus Punch', n:109, pct:3.2},
+  {name:'Fresca Toronja', n:108, pct:3.1},
+  {name:'Coca-Cola Light', n:92, pct:2.7},
+  {name:'Ciel Agua Purificada', n:91, pct:2.6},
+  {name:'Del Valle Durazno', n:88, pct:2.6},
+  {name:'Topo Chico Agua Mineral', n:86, pct:2.5},
+  {name:'Del Valle Mango', n:84, pct:2.4},
+];
+
+const colors=['#378ADD','#3266AD','#185FA5','#0C447C','#1D9E75','#0F6E56','#D85A30','#993C1D','#BA7517','#854F0B'];
+
+const skuBars=document.getElementById('sku-bars');
+const maxN=skuData[0].n;
+skuData.forEach((d,i)=>{
+  const row=document.createElement('div');
+  row.className='bar-h';
+  row.innerHTML=`<div class="bar-h-label" title="${d.name}">${d.name}</div>
+  <div class="bar-h-track"><div class="bar-h-fill" style="width:${d.n/maxN*100}%;background:${colors[i]};"></div></div>
+  <div class="bar-h-val">${d.n.toLocaleString()}</div>`;
+  skuBars.appendChild(row);
+});
+
+const pairs=[
+  {from:'Coca-Cola',to:'Coca-Cola Sin Azúcar PET 1.5L',n:124,risk:'Medio'},
+  {from:'Coca-Cola',to:'Coca-Cola Light Sin Cafeína PET 600ml',n:124,risk:'Medio'},
+  {from:'Coca-Cola',to:'Coca-Cola PET 2L Retornable',n:88,risk:'Bajo'},
+  {from:'Coca-Cola',to:'Coca-Cola Light PET 1.5L',n:85,risk:'Medio'},
+  {from:'Coca-Cola',to:'Coca-Cola Vidrio 355ml',n:84,risk:'Bajo'},
+  {from:'Coca-Cola',to:'Coca-Cola PET 400ml',n:78,risk:'Bajo'},
+  {from:'Topo Chico',to:'Topo Chico Vidrio 355ml',n:59,risk:'Bajo'},
+  {from:'Fuze Tea Durazno',to:'Fuze Tea Limón PET 600ml',n:53,risk:'Bajo'},
+  {from:'Powerade Moras',to:'Powerade Uva PET 1L',n:38,risk:'Bajo'},
+  {from:'Del Valle Durazno',to:'Del Valle Nada Limón-Pepino',n:35,risk:'Alto'},
+];
+const riskColor={Alto:'#D85A30',Medio:'#BA7517',Bajo:'#1D9E75'};
+const tbody=document.getElementById('pairBody');
+pairs.forEach(p=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${p.from}</td><td style="color:var(--color-text-secondary);">${p.to}</td><td style="font-weight:500;text-align:right;">${p.n}</td>
+  <td><span style="font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);background:${riskColor[p.risk]}22;color:${riskColor[p.risk]};font-weight:500;">${p.risk}</span></td>`;
+  tbody.appendChild(tr);
+});
+
+if(window.Chart){
+new Chart(document.getElementById('timeChart'),{
+  type:'bar',
+  data:{
+    labels:['00–15 min','15–30 min','30–45 min','45–60 min'],
+    datasets:[{label:'Sustituciones',data:[2312,2348,2338,2178],backgroundColor:['#378ADD','#1D9E75','#BA7517','#D85A30'],borderWidth:0}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>` ${c.raw.toLocaleString()} sustituciones`}}},scales:{y:{grid:{color:'rgba(128,128,128,.1)'},ticks:{font:{size:11},color:'#888'}},x:{grid:{display:false},ticks:{font:{size:11},color:'#888'}}}}
+});
+
+new Chart(document.getElementById('buChart'),{
+  type:'bar',
+  data:{
+    labels:['Helados','Multicategorías','Lácteos','Bebidas'],
+    datasets:[{label:'Tasa %',data:[15.9,12.4,10.3,9.8],backgroundColor:['#D85A30','#BA7517','#378ADD','#1D9E75'],borderWidth:0}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>` ${c.raw}% de pedidos afectados`}}},scales:{y:{grid:{color:'rgba(128,128,128,.1)'},ticks:{font:{size:11},color:'#888',callback:(v)=>v+'%'}},x:{grid:{display:false},ticks:{font:{size:11},color:'#888'}}}}
+});
+}
+
+const cedisData=[
+  {id:'72',rate:33.3},{id:'3933',rate:23.9},{id:'3920',rate:20.0},{id:'3923',rate:20.0},
+  {id:'3825',rate:19.6},{id:'3926',rate:19.4},{id:'3934',rate:18.9},{id:'3304',rate:18.5},
+  {id:'3836',rate:18.5},{id:'3004',rate:18.2}
+];
+const cedisContainer=document.getElementById('cedisBars');
+const maxRate=cedisData[0].rate;
+cedisData.forEach((d,i)=>{
+  const c=i<3?'#D85A30':i<6?'#BA7517':'#378ADD';
+  const row=document.createElement('div');
+  row.className='bar-h';
+  row.innerHTML=`<div class="bar-h-label">CEDIS ${d.id}</div>
+  <div class="bar-h-track"><div class="bar-h-fill" style="width:${d.rate/maxRate*100}%;background:${c};"></div></div>
+  <div class="bar-h-val">${d.rate}%</div>`;
+  cedisContainer.appendChild(row);
+});
+
+const predictiveStatus = document.getElementById('predictiveStatus');
+const predictiveLog = document.getElementById('predictiveLog');
+const predictionBody = document.getElementById('predictionBody');
+const warehouseSemaphore = document.getElementById('warehouseSemaphore');
+const warehouseBody = document.getElementById('warehouseBody');
+const trainModelBtn = document.getElementById('trainModelBtn');
+const runPredictionsBtn = document.getElementById('runPredictionsBtn');
+const evaluateOrderBtn = document.getElementById('evaluateOrderBtn');
+const orderInput = document.getElementById('orderInput');
+const inventoryInput = document.getElementById('inventoryInput');
+const orderResultBody = document.getElementById('orderResultBody');
+const orderTrafficTitle = document.getElementById('orderTrafficTitle');
+const orderTrafficCopy = document.getElementById('orderTrafficCopy');
+const lightRed = document.getElementById('lightRed');
+const lightYellow = document.getElementById('lightYellow');
+const lightGreen = document.getElementById('lightGreen');
+
+function setPredictiveLog(message){ predictiveLog.textContent = message || ''; }
+function setButtons(disabled){
+  trainModelBtn.disabled = disabled;
+  runPredictionsBtn.disabled = disabled;
+}
+function requestJson(url, options = {}){
+  if(window.fetch){
+    return fetch(url, options).then(async response => {
+      const payload = await response.json();
+      if(!response.ok) throw new Error(payload.error || 'Error inesperado');
+      return payload;
+    });
+  }
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(options.method || 'GET', url);
+    Object.entries(options.headers || {}).forEach(([key, value]) => xhr.setRequestHeader(key, value));
+    xhr.onload = () => {
+      let payload = {};
+      try { payload = JSON.parse(xhr.responseText || '{}'); }
+      catch(error) { reject(error); return; }
+      if(xhr.status < 200 || xhr.status >= 300) reject(new Error(payload.error || 'Error inesperado'));
+      else resolve(payload);
+    };
+    xhr.onerror = () => reject(new Error('No se pudo conectar con el servidor local'));
+    xhr.send(options.body || null);
+  });
+}
+function renderPredictionRows(rows){
+  if(!rows || rows.length === 0){
+    predictionBody.innerHTML = '<tr><td colspan="12" style="color:var(--color-text-secondary,#64748b);">Aún no hay predicciones cargadas.</td></tr>';
+    return;
+  }
+  predictionBody.innerHTML = rows.map(row => {
+    const risk = String(row.RiskLevel || '').toLowerCase();
+    const probability = Number(row.SubstitutionProbability || 0);
+    return `<tr>
+      <td>${row.OrderId ?? ''}</td>
+      <td>${row.OrderDetailId ?? ''}</td>
+      <td>${row.ProductName ?? ''}</td>
+      <td>${row.CEDIS ?? ''}</td>
+      <td>${row.Quantity ?? ''}</td>
+      <td>${(probability * 100).toFixed(1)}%</td>
+      <td><span class="risk-badge ${risk}">${row.RiskLevel ?? ''}</span></td>
+      <td>${row.MainRiskReason ?? ''}</td>
+      <td>${row.RecommendedSubstitute1 ?? ''}</td>
+      <td>${row.RecommendedSubstitute2 ?? ''}</td>
+      <td>${row.RecommendedSubstitute3 ?? ''}</td>
+      <td>${row.SubstituteMatchType ?? ''}</td>
+      <td>${row.MatchedCatalogProductName ?? ''}</td>
+      <td>${row.SubstituteConfidence ?? ''}</td>
+    </tr>`;
+  }).join('');
+}
+function renderWarehouseSummary(summary){
+  const cards = summary.semaphore || [];
+  warehouseSemaphore.innerHTML = cards.map(card => {
+    const cls = String(card.signal || '').toLowerCase();
+    return `<div class="signal-card ${cls}">
+      <p class="signal-label">${card.signal} · ${card.riskLevel}</p>
+      <p class="signal-value">${Number(card.units || 0).toLocaleString()}</p>
+      <p class="signal-sub">${Number(card.lines || 0).toLocaleString()} líneas · ${Number(card.uniqueProducts || 0).toLocaleString()} SKUs · ${card.action}</p>
+    </div>`;
+  }).join('');
+  const products = summary.topProducts || [];
+  if(products.length === 0){
+    warehouseBody.innerHTML = '<tr><td colspan="7" style="color:var(--color-text-secondary,#64748b);">Aún no hay productos en riesgo.</td></tr>';
+    return;
+  }
+  warehouseBody.innerHTML = products.map(item => `
+    <tr>
+      <td>${item.ProductName ?? ''}</td>
+      <td>${item.CEDIS ?? ''}</td>
+      <td>${item.RiskLevel ?? ''}</td>
+      <td>${Number(item.lines || 0).toLocaleString()}</td>
+      <td>${Number(item.units || 0).toLocaleString()}</td>
+      <td>${(Number(item.maxProbability || 0) * 100).toFixed(1)}%</td>
+      <td>${item.firstSubstitute ?? ''}</td>
+    </tr>`).join('');
+}
+function parseOrderLines(){
+  return orderInput.value.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const parts = line.split(',');
+    const productName = parts[0].trim();
+    const quantity = Number((parts[1] || '1').trim()) || 1;
+    return {productName, quantity};
+  });
+}
+function parseInventoryLines(){
+  return inventoryInput.value.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const parts = line.split(',');
+    const productName = parts[0].trim();
+    const stock = Number((parts[1] || '0').trim()) || 0;
+    return {productName, stock};
+  });
+}
+function setTrafficLight(level, rows){
+  lightRed.classList.toggle('active', level === 'Alto');
+  lightYellow.classList.toggle('active', level === 'Medio');
+  lightGreen.classList.toggle('active', level === 'Bajo');
+  const total = rows.length;
+  const high = rows.filter(row => row.RiskLevel === 'Alto').length;
+  const medium = rows.filter(row => row.RiskLevel === 'Medio').length;
+  const units = rows.reduce((sum, row) => sum + Number(row.Quantity || 0), 0);
+  const maxScore = Math.max(...rows.map(row => Number(row.SubstitutionProbability || 0)));
+  orderTrafficTitle.textContent = `${level} · ${total} productos evaluados`;
+  orderTrafficCopy.textContent = `${units.toLocaleString()} unidades en la orden · ${high} en rojo · ${medium} en amarillo · score máximo ${(maxScore * 100).toFixed(1)}%.`;
+}
+function renderOrderResults(rows){
+  if(!rows || rows.length === 0){
+    orderResultBody.innerHTML = '<tr><td colspan="9" style="color:var(--color-text-secondary,#64748b);">Aún no hay orden evaluada.</td></tr>';
+    return;
+  }
+  const level = rows.some(row => row.RiskLevel === 'Alto') ? 'Alto' : rows.some(row => row.RiskLevel === 'Medio') ? 'Medio' : 'Bajo';
+  setTrafficLight(level, rows);
+  orderResultBody.innerHTML = rows.map(row => {
+    const risk = String(row.RiskLevel || '').toLowerCase();
+    return `<tr>
+      <td>${row.ProductName ?? ''}</td>
+      <td><span class="risk-badge ${risk}">${row.RiskLevel ?? ''}</span></td>
+      <td>${row.Quantity ?? ''}</td>
+      <td>${row.StockAvailable ?? ''}</td>
+      <td>${row.ProjectedShortage ?? ''}</td>
+      <td>${row.MatchedCatalogProductName ?? ''}<br><span style="color:var(--color-text-secondary,#64748b);">${row.SubstituteMatchType ?? ''} · ${row.SubstituteConfidence ?? ''}</span></td>
+      <td>${row.RecommendedSubstitute1 ?? ''}</td>
+      <td>${row.RecommendedSubstitute2 ?? ''}</td>
+      <td>${row.RecommendedSubstitute3 ?? ''}</td>
+    </tr>`;
+  }).join('');
+}
+async function evaluateOrder(){
+  const lines = parseOrderLines();
+  if(lines.length === 0){
+    renderOrderResults([]);
+    return;
+  }
+  setPredictiveLog('Evaluando orden contra catalogo_sustituciones.html...');
+  const payload = await requestJson('/api/evaluate-order', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({lines, inventory: parseInventoryLines()})
+  });
+  renderOrderResults(payload.lines || []);
+  setPredictiveLog(`Orden evaluada: ${payload.rows.toLocaleString()} productos.`);
+}
+async function refreshPredictiveStatus(){
+  const status = await requestJson('/api/status');
+  predictiveStatus.className = `status-pill ${status.ready ? 'ok' : 'warn'}`;
+  predictiveStatus.textContent = status.ready
+    ? `Catálogo listo · datos sintéticos ${status.syntheticDataExists ? 'generados' : 'pendientes'} · CSV ${status.predictionsExists ? 'generado' : 'pendiente'}`
+    : `Faltan archivos: ${status.missingRawFiles.join(', ')}`;
+  const predictions = await requestJson('/api/predictions');
+  renderPredictionRows(predictions.preview);
+  const warehouse = await requestJson('/api/warehouse-summary');
+  renderWarehouseSummary(warehouse);
+}
+async function postAction(url, runningMessage, doneMessage){
+  setButtons(true);
+  setPredictiveLog(runningMessage);
+  try{
+    const payload = await requestJson(url, {method:'POST'});
+    if(payload.ok === false) throw new Error(payload.error || 'Error inesperado');
+    renderPredictionRows(payload.preview || []);
+    const warehouse = await requestJson('/api/warehouse-summary');
+    renderWarehouseSummary(warehouse);
+    setPredictiveLog(doneMessage(payload));
+  }catch(error){
+    setPredictiveLog(error.message);
+  }finally{
+    setButtons(false);
+    refreshPredictiveStatus();
+  }
+}
+trainModelBtn.addEventListener('click', () => postAction('/api/train', 'Generando pedidos, inventario y demanda sintética...', payload => `Datasets generados y catálogo actualizado: ${payload.preview.length.toLocaleString()} registros visibles.`));
+runPredictionsBtn.addEventListener('click', () => postAction('/api/predict', 'Generando semáforo con catálogo y datos sintéticos...', payload => `Registros generados: ${payload.rows.toLocaleString()}.`));
+evaluateOrderBtn.addEventListener('click', () => evaluateOrder().catch(error => setPredictiveLog(error.message)));
+refreshPredictiveStatus();
+evaluateOrder();
+</script>
